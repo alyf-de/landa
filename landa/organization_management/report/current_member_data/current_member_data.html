@@ -1,6 +1,30 @@
 <style>
+	/* Page margins for printing from the browser */
 	@page {
 		size: A4 landscape;
+		margin: 15mm 10mm;
+	}
+
+	/* The PDF export of Frappe ignores @page and reads its page margins from this rule.
+	   The page number sits in the bottom margin, below 15mm of padding added by Frappe,
+	   so the bottom margin needs to be larger to keep it off the edge. */
+	.print-format {
+		margin-top: 15mm;
+		margin-bottom: 25mm;
+	}
+
+	/* The margin above is only meant for the PDF export: keep the page centered on screen... */
+	@media screen {
+		.print-format {
+			margin: auto;
+		}
+	}
+
+	/* ...and do not add it on top of the page margins when printing */
+	@media print {
+		.print-format {
+			margin: 0;
+		}
 	}
 
 	.ausgabeliste {
@@ -24,6 +48,13 @@
 		font-weight: bold;
 	}
 
+	/* Export date as first header row, so it repeats on every page */
+	.ausgabeliste td.export-date {
+		border: none;
+		height: auto;
+		padding: 0 0 6px !important;
+	}
+
 	/* Columns to tick off stay as narrow as their header */
 	.ausgabeliste .check {
 		width: 1%;
@@ -36,10 +67,14 @@
 %}
 
 <h2>Ausgabeliste</h2>
-<p>Exportiert am {%= frappe.datetime.str_to_user(frappe.datetime.now_date()) %}</p>
 
 <table class="ausgabeliste">
 	<thead>
+		<tr>
+			<td class="export-date" colspan="{%= 6 + document_columns.length %}">
+				Exportiert am {%= frappe.datetime.str_to_user(frappe.datetime.now_date()) %}
+			</td>
+		</tr>
 		<tr>
 			<th>Mitgliedsnummer</th>
 			<th>Vorname</th>
