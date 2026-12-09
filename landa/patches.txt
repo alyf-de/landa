@@ -62,3 +62,4 @@ landa.patches.move_serial_numbers_to_custom_field
 landa.patches.move_stocking_site_to_table
 landa.patches.set_stocking_site_coordinates
 landa.patches.restore_standard_note_permissions
+execute:frappe.db.set_single_value("System Settings", "default_app", "landa")
