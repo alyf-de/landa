@@ -7,6 +7,15 @@ app_color = "grey"
 app_email = "hallo@alyf.de"
 app_license = "GPLv3"
 
+add_to_apps_screen = [
+	{
+		"name": "landa",
+		"logo": "/assets/landa/image/icon.png",
+		"title": "LANDA",
+		"route": "/app",
+	}
+]
+
 fixtures = [
 	"Navbar Settings",
 	"Website Settings",

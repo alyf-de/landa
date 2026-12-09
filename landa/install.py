@@ -125,6 +125,7 @@ def update_system_settings():
 			"attach_view_link": 1,
 			"country": "Germany",
 			"date_format": "dd.mm.yyyy",
+			"default_app": "landa",
 			"disable_document_sharing": 1,
 			"disable_change_log_notification": 1,
 			"disable_system_update_notification": 1,
