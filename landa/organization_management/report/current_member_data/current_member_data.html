@@ -6,19 +6,28 @@
 	.ausgabeliste {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 9px;
+		font-family: Helvetica, Arial, sans-serif;
+		font-size: 11px;
 	}
 
 	.ausgabeliste th,
 	.ausgabeliste td {
 		border: 1px solid #000;
-		padding: 4px;
-		height: 22px;
+		padding: 4px 6px;
+		height: 26px;
 		text-align: left;
+		vertical-align: middle;
 	}
 
 	.ausgabeliste th {
 		background-color: #eee;
+		font-weight: bold;
+	}
+
+	/* Columns to tick off stay as narrow as their header */
+	.ausgabeliste .check {
+		width: 1%;
+		white-space: nowrap;
 	}
 </style>
 
@@ -26,8 +35,8 @@
 	var document_columns = ["Vollzahler", "Jugend", "Förder", "Bbg.", "MV", "SAN", "BER", "VANT", "LAVT", "Schlüssel"];
 %}
 
-<h2>Ausgabeliste {%= new Date().getFullYear() %}</h2>
-<p>{%= filters.organization %}, Stand: {%= frappe.datetime.str_to_user(frappe.datetime.now_date()) %}</p>
+<h2>Ausgabeliste</h2>
+<p>Exportiert am {%= frappe.datetime.str_to_user(frappe.datetime.now_date()) %}</p>
 
 <table class="ausgabeliste">
 	<thead>
@@ -39,7 +48,7 @@
 			<th>PLZ</th>
 			<th>Ort</th>
 			{% for (var i = 0; i < document_columns.length; i++) { %}
-			<th>{%= document_columns[i] %}</th>
+			<th class="check">{%= document_columns[i] %}</th>
 			{% } %}
 		</tr>
 	</thead>
@@ -53,7 +62,7 @@
 			<td>{%= data[i].pincode %}</td>
 			<td>{%= data[i].city %}</td>
 			{% for (var j = 0; j < document_columns.length; j++) { %}
-			<td></td>
+			<td class="check"></td>
 			{% } %}
 		</tr>
 		{% } %}
