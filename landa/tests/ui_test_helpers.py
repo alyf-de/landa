@@ -61,6 +61,133 @@ def create_sales_order_data():
 	}
 
 
+@whitelist_for_tests
+def create_payment_entry_data():
+	"""Create an unpaid Sales Invoice and a user of the regional organization who can pay it.
+	Return the names that the UI tests need.
+	"""
+	data = create_sales_order_data()
+	company = data["company"]
+
+	# Each regional organization adds an account for its company to the shared modes of payment.
+	state = get_or_create_organization("UI Test State Organization", short_code="UIS")
+	get_or_create_organization(
+		"UI Test Other Regional Organization", short_code="UIO", parent_organization=state
+	)
+
+	# The invoice needs a billing address. The local user of the Sales Order tests cannot
+	# access that address, so the invoice gets its own customer.
+	regional = get_or_create_organization(
+		"UI Test Regional Organization", short_code="UIR", parent_organization=state
+	)
+	customer = get_or_create_local_organization("UI Test Billed Organization", regional)
+
+	# The test saves a draft. Remove the drafts of earlier runs.
+	for payment_entry in frappe.get_all("Payment Entry", {"company": company, "docstatus": 0}, pluck="name"):
+		frappe.delete_doc("Payment Entry", payment_entry)
+
+	accounts_user = get_or_create_user(
+		"ui-test-accounts@example.org",
+		data["regional_office_customer"],
+		# The roles of the cashier of a regional organization.
+		["Accounts User", "LANDA Regional Organization Management", "Sales User"],
+		"Regional Organization",
+		member_administration=1,
+	)
+	mark_privacy_note_as_seen([accounts_user])
+
+	mode_of_payment = "Banküberweisung"
+
+	return {
+		"accounts_user": accounts_user,
+		"company": company,
+		"customer": customer,
+		"sales_invoice": get_or_create_unpaid_sales_invoice(company, customer, data["items"][0]),
+		"mode_of_payment": mode_of_payment,
+		"bank_account": frappe.db.get_value(
+			"Mode of Payment Account", {"parent": mode_of_payment, "company": company}, "default_account"
+		),
+	}
+
+
+def get_or_create_unpaid_sales_invoice(company: str, customer: str, item_code: str) -> str:
+	unpaid_invoice = frappe.db.exists(
+		"Sales Invoice",
+		{"company": company, "customer": customer, "docstatus": 1, "outstanding_amount": (">", 0)},
+	)
+	if unpaid_invoice:
+		return unpaid_invoice
+
+	ensure_fiscal_year()
+
+	invoice = frappe.new_doc("Sales Invoice")
+	invoice.company = company
+	invoice.customer = customer
+	invoice.year_of_settlement = YEAR
+	invoice.selling_price_list = get_or_create_price_list("UI Test Price List", company)
+	# A Sales Invoice needs both to be submitted.
+	invoice.customer_address = get_or_create_address(customer)
+	invoice.contact_person = get_or_create_contact(customer)
+	invoice.append("items", {"item_code": item_code, "qty": 1, "rate": 10})
+	invoice.insert()
+	invoice.submit()
+
+	return invoice.name
+
+
+def ensure_fiscal_year():
+	"""A new site has no fiscal year. A Sales Invoice needs one for its posting date."""
+	if frappe.db.exists(
+		"Fiscal Year", {"year_start_date": ("<=", today()), "year_end_date": (">=", today()), "disabled": 0}
+	):
+		return
+
+	year = today()[:4]
+	fiscal_year = frappe.new_doc("Fiscal Year")
+	fiscal_year.year = year
+	fiscal_year.year_start_date = f"{year}-01-01"
+	fiscal_year.year_end_date = f"{year}-12-31"
+	fiscal_year.insert()
+
+
+def get_or_create_address(customer: str) -> str:
+	# LANDA sets the title and the name of an address from its links.
+	existing_addresses = frappe.get_all(
+		"Address",
+		filters=[
+			["Dynamic Link", "link_doctype", "=", "Customer"],
+			["Dynamic Link", "link_name", "=", customer],
+		],
+		pluck="name",
+		limit=1,
+	)
+	if existing_addresses:
+		return existing_addresses[0]
+
+	address = frappe.new_doc("Address")
+	address.address_line1 = "UI Test Street 1"
+	address.pincode = "01067"
+	address.city = "Dresden"
+	address.append("links", {"link_doctype": "Customer", "link_name": customer})
+	address.insert()
+
+	return address.name
+
+
+def get_or_create_contact(customer: str) -> str:
+	existing_contact = frappe.db.exists("Contact", {"first_name": "UI Test", "last_name": customer})
+	if existing_contact:
+		return existing_contact
+
+	contact = frappe.new_doc("Contact")
+	contact.first_name = "UI Test"
+	contact.last_name = customer
+	contact.append("links", {"link_doctype": "Customer", "link_name": customer})
+	contact.insert()
+
+	return contact.name
+
+
 def get_or_create_local_organization(organization_name: str, regional_organization: str) -> str:
 	local = get_or_create_organization(
 		organization_name, parent_organization=regional_organization, is_group=0
