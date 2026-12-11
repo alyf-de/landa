@@ -127,13 +127,20 @@ def get_or_create_unpaid_sales_invoice(company: str, customer: str, item_code: s
 
 
 def get_or_create_address(customer: str) -> str:
-	address_title = f"UI Test Address {customer}"
-	existing_address = frappe.db.exists("Address", {"address_title": address_title})
-	if existing_address:
-		return existing_address
+	# LANDA sets the title and the name of an address from its links.
+	existing_addresses = frappe.get_all(
+		"Address",
+		filters=[
+			["Dynamic Link", "link_doctype", "=", "Customer"],
+			["Dynamic Link", "link_name", "=", customer],
+		],
+		pluck="name",
+		limit=1,
+	)
+	if existing_addresses:
+		return existing_addresses[0]
 
 	address = frappe.new_doc("Address")
-	address.address_title = address_title
 	address.address_line1 = "UI Test Street 1"
 	address.pincode = "01067"
 	address.city = "Dresden"
