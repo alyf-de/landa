@@ -244,6 +244,10 @@ def get_property_setters():
 				'["custom_company", "letter_head_name", "source", "footer_source", "column_break_3", "disabled", "is_default", "letter_head_image_section", "image", "image_height", "image_width", "align", "header_section", "content", "footer_section", "footer", "footer_image_section", "footer_image", "footer_image_height", "footer_image_width", "footer_align", "scripts_section", "header_script", "footer_script", "instructions"]',
 			),
 		],
+		"Mode of Payment Account": [
+			# One row per company: rows of other companies must not block access to the Mode of Payment
+			("company", "ignore_user_permissions", "1"),
+		],
 		"Packed Item": [
 			("rate", "read_only", "1"),
 		],
