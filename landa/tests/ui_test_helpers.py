@@ -75,6 +75,13 @@ def create_payment_entry_data():
 		"UI Test Other Regional Organization", short_code="UIO", parent_organization=state
 	)
 
+	# The invoice needs a billing address. The local user of the Sales Order tests cannot
+	# access that address, so the invoice gets its own customer.
+	regional = get_or_create_organization(
+		"UI Test Regional Organization", short_code="UIR", parent_organization=state
+	)
+	customer = get_or_create_local_organization("UI Test Billed Organization", regional)
+
 	# The test saves a draft. Remove the drafts of earlier runs.
 	for payment_entry in frappe.get_all("Payment Entry", {"company": company, "docstatus": 0}, pluck="name"):
 		frappe.delete_doc("Payment Entry", payment_entry)
@@ -94,8 +101,8 @@ def create_payment_entry_data():
 	return {
 		"accounts_user": accounts_user,
 		"company": company,
-		"customer": data["customer"],
-		"sales_invoice": get_or_create_unpaid_sales_invoice(company, data["customer"], data["items"][0]),
+		"customer": customer,
+		"sales_invoice": get_or_create_unpaid_sales_invoice(company, customer, data["items"][0]),
 		"mode_of_payment": mode_of_payment,
 		"bank_account": frappe.db.get_value(
 			"Mode of Payment Account", {"parent": mode_of_payment, "company": company}, "default_account"
