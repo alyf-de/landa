@@ -3,6 +3,8 @@ from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_a
 from frappe.permissions import add_user_permission
 from frappe.tests.utils import FrappeTestCase
 
+test_dependencies = ["Organization"]
+
 MODE_OF_PAYMENT = "Banküberweisung"
 
 
