@@ -111,6 +111,8 @@ def get_or_create_unpaid_sales_invoice(company: str, customer: str, item_code: s
 	if unpaid_invoice:
 		return unpaid_invoice
 
+	ensure_fiscal_year()
+
 	invoice = frappe.new_doc("Sales Invoice")
 	invoice.company = company
 	invoice.customer = customer
@@ -124,6 +126,21 @@ def get_or_create_unpaid_sales_invoice(company: str, customer: str, item_code: s
 	invoice.submit()
 
 	return invoice.name
+
+
+def ensure_fiscal_year():
+	"""A new site has no fiscal year. A Sales Invoice needs one for its posting date."""
+	if frappe.db.exists(
+		"Fiscal Year", {"year_start_date": ("<=", today()), "year_end_date": (">=", today()), "disabled": 0}
+	):
+		return
+
+	year = today()[:4]
+	fiscal_year = frappe.new_doc("Fiscal Year")
+	fiscal_year.year = year
+	fiscal_year.year_start_date = f"{year}-01-01"
+	fiscal_year.year_end_date = f"{year}-12-31"
+	fiscal_year.insert()
 
 
 def get_or_create_address(customer: str) -> str:
