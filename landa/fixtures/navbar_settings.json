@@ -88,9 +88,21 @@
     "parentfield": "help_dropdown",
     "parenttype": "Navbar Settings",
     "route": "/help-page"
+   },
+   {
+    "action": null,
+    "condition": null,
+    "hidden": 0,
+    "is_standard": 1,
+    "item_label": "Compendium",
+    "item_type": "Route",
+    "parent": "Navbar Settings",
+    "parentfield": "help_dropdown",
+    "parenttype": "Navbar Settings",
+    "route": "/app/docs"
    }
   ],
-  "modified": "2023-12-11 20:22:16.733304",
+  "modified": "2026-12-16 16:40:51.131007",
   "name": "Navbar Settings",
   "settings_dropdown": [
    {
