@@ -7,6 +7,8 @@ from frappe.model.document import Document
 from frappe.utils import getdate
 from frappe.utils.data import now_datetime
 
+from landa.permissions import check_member_permission
+
 
 class WorkLedgerEntry(Document):
 	# begin: auto-generated types
@@ -28,6 +30,9 @@ class WorkLedgerEntry(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		if self.member and not self.flags.ignore_permissions:
+			check_member_permission(self.member)
+
 		if self.is_new():
 			return
 

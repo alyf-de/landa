@@ -91,11 +91,11 @@
 		{% for (var i = 0; i < data.length; i++) { %}
 		<tr>
 			<td>{%= data[i].name %}</td>
-			<td>{%= data[i].first_name %}</td>
-			<td>{%= data[i].last_name %}</td>
-			<td>{%= data[i].address_line1 %}</td>
-			<td>{%= data[i].pincode %}</td>
-			<td>{%= data[i].city %}</td>
+			<td>{%= frappe.utils.escape_html(data[i].first_name) %}</td>
+			<td>{%= frappe.utils.escape_html(data[i].last_name) %}</td>
+			<td>{%= frappe.utils.escape_html(data[i].address_line1) %}</td>
+			<td>{%= frappe.utils.escape_html(data[i].pincode) %}</td>
+			<td>{%= frappe.utils.escape_html(data[i].city) %}</td>
 			{% for (var j = 0; j < document_columns.length; j++) { %}
 			<td class="check"></td>
 			{% } %}

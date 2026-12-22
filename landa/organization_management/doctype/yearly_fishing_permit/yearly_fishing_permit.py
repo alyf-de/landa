@@ -11,6 +11,7 @@ from frappe.model.document import Document
 from landa.organization_management.membership_permit_validation import (
 	validate_no_active_supporting_membership,
 )
+from landa.permissions import check_member_permission
 
 
 class YearlyFishingPermit(Document):
@@ -42,6 +43,9 @@ class YearlyFishingPermit(Document):
 		self.number = f"{self.member}-{self.year}"
 
 	def validate(self):
+		if self.member and not self.flags.ignore_permissions:
+			check_member_permission(self.member)
+
 		if self.member:
 			self.first_name, self.last_name, self.organization = frappe.db.get_value(
 				"LANDA Member", self.member, ["first_name", "last_name", "organization"]

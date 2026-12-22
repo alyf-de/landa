@@ -5,6 +5,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from landa.permissions import check_member_permission
+
 
 class WorkAssignment(Document):
 	# begin: auto-generated types
@@ -35,6 +37,10 @@ class WorkAssignment(Document):
 	def validate(self):
 		if not self.members:
 			frappe.throw(_("At least one member is required to submit a Work Assignment."))
+
+		if not self.flags.ignore_permissions:
+			for row in self.members:
+				check_member_permission(row.member)
 
 	def on_submit(self):
 		self.create_work_ledger_entry()

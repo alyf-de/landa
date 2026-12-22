@@ -53,7 +53,7 @@
             </p>
         </div>
         {% if contact %}
-            <strong>{{ contact.first_name }}{% if contact.last_name %} {{ contact.last_name }}{% endif %}</strong><br>
+            <strong>{{ contact.first_name | e }}{% if contact.last_name %} {{ contact.last_name | e }}{% endif %}</strong><br>
             {{ customer.customer_name }}<br/>
         {% else %}
             <strong>{{ customer.customer_name }}</strong><br />
@@ -61,9 +61,9 @@
         {% if not pay_addr %}
             <i>{{ _("Address not set!") }}</i>
         {% else %}
-            {{ pay_addr.address_line1 }}<br>
-            {% if pay_addr.address_line2 %}{{ pay_addr.address_line2 }}<br>{% endif %}
-            {{ pay_addr.pincode }} {{ pay_addr.city }}
+            {{ pay_addr.address_line1 | e }}<br>
+            {% if pay_addr.address_line2 %}{{ pay_addr.address_line2 | e }}<br>{% endif %}
+            {{ pay_addr.pincode | e }} {{ pay_addr.city | e }}
             {% if pay_addr.country and company_address and pay_addr.country != company_address.country -%}
                 &#183; {{ pay_addr.country.upper() }}
             {%- endif %}

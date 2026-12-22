@@ -244,7 +244,8 @@ has_permission = {
 # Override standard doctype classes
 
 override_doctype_class = {
-	"E Invoice Import": "landa.overrides.eu_einvoice.e_invoice_import.LandaEInvoiceImport"
+	"Data Import": "landa.overrides.data_import.LandaDataImport",
+	"E Invoice Import": "landa.overrides.eu_einvoice.e_invoice_import.LandaEInvoiceImport",
 }
 
 # Document Events
@@ -271,7 +272,10 @@ doc_events = {
 		"validate": "landa.landa_sales.item_price.item_price.validate",
 	},
 	"Sales Order": {
-		"before_validate": "landa.landa_sales.sales_order.sales_order.before_validate",
+		"before_validate": [
+			"landa.permissions.check_stored_document",
+			"landa.landa_sales.sales_order.sales_order.before_validate",
+		],
 		"validate": "landa.landa_sales.sales_order.sales_order.validate",
 		"autoname": "landa.landa_sales.sales_order.sales_order.autoname",
 	},
@@ -287,13 +291,19 @@ doc_events = {
 		"autoname": "landa.landa_sales.payment_entry.pament_entry.autoname",
 	},
 	"Address": {
-		"before_validate": "landa.address_and_contact.before_validate",
+		"before_validate": [
+			"landa.permissions.check_stored_document",
+			"landa.address_and_contact.before_validate",
+		],
 		"validate": "landa.address_and_contact.validate",
 		"autoname": "landa.organization_management.address.address.autoname",
 		"on_trash": "landa.address_and_contact.on_trash",
 	},
 	"Contact": {
-		"before_validate": "landa.address_and_contact.before_validate",
+		"before_validate": [
+			"landa.permissions.check_stored_document",
+			"landa.address_and_contact.before_validate",
+		],
 		"validate": [
 			"landa.organization_management.contact.contact.validate",
 			"landa.address_and_contact.validate",
@@ -304,11 +314,20 @@ doc_events = {
 		"onload": "landa.landa_sales.customer.customer.onload",
 	},
 	"User": {
-		"before_validate": "landa.organization_management.user.user.before_validate",
+		"before_validate": [
+			"landa.permissions.check_stored_document",
+			"landa.organization_management.user.user.before_validate",
+		],
 		"validate": "landa.organization_management.user.user.validate",
 		"after_insert": "landa.organization_management.user.user.after_insert",
 		"on_update": "landa.organization_management.user.user.on_update",
 		"on_trash": "landa.organization_management.user.user.on_trash",
+	},
+	"Member Function": {
+		"before_validate": "landa.permissions.check_stored_document",
+	},
+	"Catch Log Entry": {
+		"before_validate": "landa.permissions.check_stored_document",
 	},
 	"Workspace": {
 		"validate": "landa.workspace.validate",
