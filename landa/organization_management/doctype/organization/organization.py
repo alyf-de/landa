@@ -98,6 +98,19 @@ class Organization(NestedSet):
 		# of it yet.
 		frappe.cache().delete_key("user_permissions")
 
+	def validate(self):
+		self.validate_public_links()
+
+	def validate_public_links(self):
+		"""The public contact and address are visible to everyone through the API."""
+		if self.flags.ignore_permissions:
+			return
+
+		for doctype, fieldname in (("Contact", "public_contact"), ("Address", "public_address")):
+			name = self.get(fieldname)
+			if name and self.has_value_changed(fieldname):
+				frappe.has_permission(doctype, "read", doc=name, throw=True)
+
 	def before_save(self):
 		old = 0.0
 		if frappe.db.exists("Organization", self.name):
