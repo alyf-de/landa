@@ -28,10 +28,11 @@ class TestDataImport(FrappeTestCase):
 			own_file = self.insert_file("own-members.csv")
 			self.assertTrue(get_preview_from_template(data_import.name, import_file=own_file))
 
-			with self.assertRaises(frappe.PermissionError):
-				get_preview_from_template(data_import.name, import_file=other_file)
+			for file_url in (other_file, "/private/files/missing.csv"):
+				with self.assertRaises(frappe.PermissionError):
+					get_preview_from_template(data_import.name, import_file=file_url)
 
-			with self.assertRaises(frappe.PermissionError):
+			with self.assertRaisesRegex(frappe.ValidationError, "Google Sheets"):
 				get_preview_from_template(
 					data_import.name, import_file=own_file, google_sheets_url=other_file
 				)
