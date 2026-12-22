@@ -31,7 +31,7 @@ def get_permission_query_conditions(user):
 		return None
 
 	permitted_organizations = ", ".join(
-		frappe.db.escape(org) for org in get_permitted_documents("Organization")
+		frappe.db.escape(org, percent=False) for org in get_permitted_documents("Organization")
 	)
 
 	return f"""exists (
