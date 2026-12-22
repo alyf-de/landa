@@ -172,6 +172,11 @@ function update_polygon_control(draw_control, draw_restricted_area) {
 	draw_control.setDrawingOptions({ polygon: polygon_config });
 }
 
+function bind_text_tooltip(marker, text) {
+	marker.tooltip_text = text; // unescaped, for toGeoJSON
+	marker.bindTooltip(frappe.utils.escape_html(text));
+}
+
 function pointToLayer(geoJsonPoint, latlng) {
 	if (geoJsonPoint.properties.point_type == "circle") {
 		return window.L.circle(latlng, { radius: geoJsonPoint.properties.radius });
@@ -188,13 +193,13 @@ function pointToLayer(geoJsonPoint, latlng) {
 		});
 		marker.options.rotationAngle = geoJsonPoint.properties.rotation_angle;
 		if (geoJsonPoint.properties.tooltip) {
-			marker.bindTooltip(frappe.utils.escape_html(geoJsonPoint.properties.tooltip));
+			bind_text_tooltip(marker, geoJsonPoint.properties.tooltip);
 		}
 		return marker;
 	} else {
 		const marker = window.L.marker(latlng);
 		if (geoJsonPoint.properties.tooltip) {
-			marker.bindTooltip(frappe.utils.escape_html(geoJsonPoint.properties.tooltip));
+			bind_text_tooltip(marker, geoJsonPoint.properties.tooltip);
 		}
 		return marker;
 	}
@@ -260,8 +265,8 @@ function customize_draw_controls() {
 					rotation_angle: this.options.icon.options.rotationAngle,
 				};
 			}
-			if (this._tooltip && this._tooltip._content) {
-				feature.properties.tooltip = this._tooltip._content;
+			if (this.tooltip_text) {
+				feature.properties.tooltip = this.tooltip_text;
 			}
 			return feature;
 		},
@@ -286,7 +291,7 @@ function customize_draw_controls() {
 function bind_leaflet_event_listeners(control, get_tooltip) {
 	control.map.on("draw:created", (e) => {
 		if (e.layerType === "marker" && get_tooltip()) {
-			e.layer.bindTooltip(get_tooltip());
+			bind_text_tooltip(e.layer, get_tooltip());
 		}
 		control.editableLayers.addLayer(e.layer);
 		control.set_value(JSON.stringify(control.editableLayers.toGeoJSON()));
