@@ -42,6 +42,26 @@ class TestLinkedMemberPermission(FrappeTestCase):
 			with self.assertRaises(frappe.PermissionError):
 				insert_member_function(self.other_member, self.category)
 
+	def test_organization_in_new_values_gives_no_access(self):
+		user = insert_user("stored-other-member@example.com", self.other_member).name
+		contact = frappe.new_doc("Contact")
+		contact.first_name = "Linked Member"
+		contact.append("links", {"link_doctype": "LANDA Member", "link_name": self.other_member})
+		contact.insert()
+		own_member = insert_member("REG-001")
+
+		with self.set_user(self.manager):
+			for doctype, name in (("User", user), ("Contact", contact.name)):
+				doc = frappe.get_doc(doctype, name)
+				doc.organization = "REG-001"
+				doc.first_name = "Changed"
+				with self.assertRaises(frappe.PermissionError):
+					doc.save()
+
+			own_user = insert_user("stored-own-member@example.com", own_member)
+			own_user.first_name = "Changed"
+			own_user.save()
+
 
 def insert_category() -> str:
 	category = frappe.new_doc("Member Function Category")
