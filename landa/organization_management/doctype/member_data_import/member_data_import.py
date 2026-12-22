@@ -148,6 +148,8 @@ class MemberDataImport(Document):
 	def create_or_update_member(self):
 		if self.member:
 			member_doc = frappe.get_doc("LANDA Member", self.member)
+			# The member is not saved if only the address or the permits change
+			member_doc.check_permission("write")
 		elif self.organization and self.last_name:
 			member_doc = create_member(self.organization, self.last_name)
 			self.member = member_doc.name
