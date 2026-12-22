@@ -9,6 +9,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils.data import cint
 
+from landa.permissions import check_member_permission
+
 # Index (starting at 1) of each entry is the `n` in the legacy
 # `has_special_yearly_fishing_permit_{n}` fields of LANDA Member.
 ASSOCIATIONS_AND_STATES = [
@@ -56,6 +58,9 @@ class YearlyFishingPermitGewaesserfonds(Document):
 		self.status = self.get_status()
 
 	def validate(self):
+		if self.member and not self.flags.ignore_permissions:
+			check_member_permission(self.member)
+
 		if frappe.db.exists(
 			"Yearly Fishing Permit Gewaesserfonds",
 			{

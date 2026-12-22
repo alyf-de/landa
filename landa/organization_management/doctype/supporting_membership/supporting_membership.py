@@ -12,6 +12,7 @@ from frappe.utils.data import cint
 from landa.organization_management.membership_permit_validation import (
 	validate_no_active_yearly_fishing_permit,
 )
+from landa.permissions import check_member_permission
 
 
 class SupportingMembership(Document):
@@ -38,6 +39,9 @@ class SupportingMembership(Document):
 		self.status = self.get_status()
 
 	def validate(self):
+		if self.member and not self.flags.ignore_permissions:
+			check_member_permission(self.member)
+
 		if frappe.db.exists(
 			"Supporting Membership",
 			{
