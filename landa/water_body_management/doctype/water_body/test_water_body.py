@@ -2,9 +2,11 @@
 # See license.txt
 
 import json
+import re
 from unittest.mock import patch
 
 import frappe
+from frappe import _
 from frappe.tests.utils import FrappeTestCase
 
 from landa.water_body_management.doctype.stocking_measure.test_stocking_measure import (
@@ -36,15 +38,23 @@ class TestWaterBody(FrappeTestCase):
 			fishing_area.organization = region.name
 			regions.append((region.name, fishing_area.insert().name))
 
-		(own_region, own_area), (_other_region, other_area) = regions
+		(own_region, own_area), (other_region, other_area) = regions
 		water_body = frappe.get_doc("Water Body", make_water_body(other_area, "1"))
 		water_body.fishing_area = own_area
 
 		member_data = frappe._dict(regional_organization=own_region)
 		module = "landa.water_body_management.doctype.water_body.water_body"
 		with patch(f"{module}.get_current_member_data", return_value=member_data):
-			with self.assertRaisesRegex(frappe.ValidationError, "regional Organization"):
+			message = _("You can only edit a Water Body if it belongs to your regional Organization.")
+			with self.assertRaisesRegex(frappe.ValidationError, re.escape(message)):
 				water_body.save()
+
+			own_water_body = frappe.get_doc("Water Body", make_water_body(own_area, "2"))
+			for outdated_organization in (None, other_region):
+				own_water_body.db_set("organization", outdated_organization)
+				own_water_body.reload()
+				own_water_body.save()
+				self.assertEqual(own_water_body.organization, own_region)
 
 	def test_has_stocking_site_map(self):
 		state_organizations = frappe.get_all(

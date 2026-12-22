@@ -106,11 +106,13 @@ class WaterBody(Document):
 		if not regional_organization:
 			return
 
-		# The organization changes with the Fishing Area, so check the stored value, too.
-		doc_before_save = self.get_doc_before_save()
+		# The organization changes with the Fishing Area, so check the previous Fishing Area, too.
+		# The stored organization can be empty or outdated.
 		organizations = {self.organization}
-		if doc_before_save:
-			organizations.add(doc_before_save.organization)
+		doc_before_save = self.get_doc_before_save()
+		if doc_before_save and doc_before_save.fishing_area:
+			previous_area = doc_before_save.fishing_area
+			organizations.add(frappe.db.get_value("Fishing Area", previous_area, "organization"))
 
 		if organizations != {regional_organization}:
 			frappe.throw(_("You can only edit a Water Body if it belongs to your regional Organization."))
