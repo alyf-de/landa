@@ -148,7 +148,7 @@
                 <tr>
                     <td>{{ loop.index }}</td>
                     <td>
-                        <strong>{{ site.title }}</strong>
+                        <strong>{{ site.title | e }}</strong>
                         {% if site.description %}
                             <p>{{ site.description | e | replace("\n", "<br>") }}</p>
                         {% endif %}

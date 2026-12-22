@@ -188,13 +188,13 @@ function pointToLayer(geoJsonPoint, latlng) {
 		});
 		marker.options.rotationAngle = geoJsonPoint.properties.rotation_angle;
 		if (geoJsonPoint.properties.tooltip) {
-			marker.bindTooltip(geoJsonPoint.properties.tooltip);
+			marker.bindTooltip(frappe.utils.escape_html(geoJsonPoint.properties.tooltip));
 		}
 		return marker;
 	} else {
 		const marker = window.L.marker(latlng);
 		if (geoJsonPoint.properties.tooltip) {
-			marker.bindTooltip(geoJsonPoint.properties.tooltip);
+			marker.bindTooltip(frappe.utils.escape_html(geoJsonPoint.properties.tooltip));
 		}
 		return marker;
 	}

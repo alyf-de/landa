@@ -51,7 +51,7 @@
             </p>
         </div>
         {% if contact %}
-            <strong>{{ contact.first_name }}{% if contact.last_name %} {{ contact.last_name }}{% endif %}</strong><br>
+            <strong>{{ contact.first_name | e }}{% if contact.last_name %} {{ contact.last_name | e }}{% endif %}</strong><br>
             {{ doc.customer_name }}<br/>
         {% else %}
             <strong>{{ doc.customer_name }}</strong><br />
