@@ -30,7 +30,9 @@ def get_permission_query_conditions(user):
 	if "System Manager" in user_roles or "LANDA State Organization Employee" in user_roles:
 		return None
 
-	permitted_organizations = ", ".join(f"'{org}'" for org in get_permitted_documents("Organization"))
+	permitted_organizations = ", ".join(
+		frappe.db.escape(org) for org in get_permitted_documents("Organization")
+	)
 
 	return f"""exists (
 				select 1 from `tabTag Organization`
