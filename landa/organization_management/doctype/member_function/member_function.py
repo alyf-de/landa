@@ -35,8 +35,19 @@ class MemberFunction(Document):
 		if self.start_date and self.end_date and date_diff(self.start_date, self.end_date) > 0:
 			frappe.throw(_("End Date cannot be before Start Date."))
 
+		self.validate_member_permission()
 		self.validate_member_function_category()
 		self.validate_unique_roles()
+
+	def validate_member_permission(self):
+		"""Assigning a function to a LANDA Member should be treated like writing to the member.
+
+		The organization is fetched from the member after the permission check on the Member Function.
+		"""
+		if self.flags.ignore_permissions or not self.has_value_changed("member"):
+			return
+
+		frappe.has_permission("LANDA Member", "write", doc=self.member, throw=True)
 
 	def get_access_level(self) -> str | None:
 		"""Return the access level of the linked Member Function Category."""
