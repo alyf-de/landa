@@ -15,6 +15,8 @@ def before_validate(doc: User, event=None):
 
 
 def validate(doc: User, event=None):
+	validate_member_permission(doc)
+
 	if (not doc.enabled) or (doc.name in STANDARD_USERS):
 		return
 
@@ -33,6 +35,17 @@ def validate(doc: User, event=None):
 
 	if not doc.module_profile and not frappe.flags.in_test:
 		doc.module_profile = "LANDA User"
+
+
+def validate_member_permission(doc: User) -> None:
+	"""Linking a User to a LANDA Member should be treated like writing to the member.
+
+	The organization is fetched from the member after the permission check on the User.
+	"""
+	if doc.flags.ignore_permissions or not doc.landa_member or not doc.has_value_changed("landa_member"):
+		return
+
+	frappe.has_permission("LANDA Member", "write", doc=doc.landa_member, throw=True)
 
 
 def after_insert(doc: User, event=None):
