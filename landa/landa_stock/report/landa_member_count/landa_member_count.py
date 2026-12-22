@@ -159,25 +159,26 @@ def get_columns():
 
 def execute(filters: dict):
 	organization = filters.get("organization")
+	if not organization:
+		return [], []
+
+	frappe.has_permission("Organization", "read", doc=organization, throw=True)
+
 	total = filters.pop("total", 0)
 	company = None
 	company_abbr = None
 
-	if organization and organization in ["AVL", "AVS", "AVE"]:
-		filters.pop("organization")
+	if organization in ["AVL", "AVS", "AVE"]:
 		company = frappe.get_value("Organization", organization, "organization_name")
 		company_abbr = organization
 	else:
 		total = 0
 
-	if company or "organization" in filters:
-		return get_columns(), get_data(
-			organization,
-			filters.get("year"),
-			company,
-			company_abbr,
-			total == 1,
-			filters.get("fishing_area"),
-		)
-	else:
-		return [], []
+	return get_columns(), get_data(
+		organization,
+		filters.get("year"),
+		company,
+		company_abbr,
+		total == 1,
+		filters.get("fishing_area"),
+	)
