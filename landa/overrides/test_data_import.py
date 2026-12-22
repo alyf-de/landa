@@ -31,6 +31,11 @@ class TestDataImport(FrappeTestCase):
 			with self.assertRaises(frappe.PermissionError):
 				get_preview_from_template(data_import.name, import_file=other_file)
 
+			with self.assertRaises(frappe.PermissionError):
+				get_preview_from_template(
+					data_import.name, import_file=own_file, google_sheets_url=other_file
+				)
+
 			data_import.import_file = other_file
 			with self.assertRaises(frappe.PermissionError):
 				data_import.save()
