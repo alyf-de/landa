@@ -41,7 +41,7 @@
             </p>
         </div>
         {% if contact %}
-            <strong>{{ contact.first_name }}{% if contact.last_name %} {{ contact.last_name }}{% endif %}</strong><br>
+            <strong>{{ contact.first_name | e }}{% if contact.last_name %} {{ contact.last_name | e }}{% endif %}</strong><br>
             {{ doc.customer_name }}<br />
         {% else %}
             <strong>{{ doc.customer_name }}</strong><br />
@@ -70,7 +70,7 @@
             {% if doc.po_no %}
             <tr>
                 <td class="text-right">{{ _("Your PO No.") }}:</td>
-                <td class="text-right">{{ doc.po_no }}</td>
+                <td class="text-right">{{ doc.po_no | e }}</td>
             </tr>
             {% endif %}
         </table>
