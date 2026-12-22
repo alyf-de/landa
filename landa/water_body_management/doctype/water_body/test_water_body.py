@@ -2,6 +2,7 @@
 # See license.txt
 
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -21,6 +22,30 @@ EMPTY_MARKER = {"type": "FeatureCollection", "features": []}
 
 
 class TestWaterBody(FrappeTestCase):
+	def test_water_body_of_other_region_cannot_be_moved(self):
+		state_organization = frappe.db.get_value("Organization", {"parent_organization": ("is", "not set")})
+		regions = []
+		for number in (1, 2):
+			region = frappe.new_doc("Organization")
+			region.organization_name = region.short_code = f"TWB{number}"
+			region.parent_organization = state_organization
+			region.is_group = 1
+			region.insert()
+			fishing_area = frappe.new_doc("Fishing Area")
+			fishing_area.area_code = fishing_area.area_name = region.name
+			fishing_area.organization = region.name
+			regions.append((region.name, fishing_area.insert().name))
+
+		(own_region, own_area), (_other_region, other_area) = regions
+		water_body = frappe.get_doc("Water Body", make_water_body(other_area, "1"))
+		water_body.fishing_area = own_area
+
+		member_data = frappe._dict(regional_organization=own_region)
+		module = "landa.water_body_management.doctype.water_body.water_body"
+		with patch(f"{module}.get_current_member_data", return_value=member_data):
+			with self.assertRaisesRegex(frappe.ValidationError, "regional Organization"):
+				water_body.save()
+
 	def test_has_stocking_site_map(self):
 		state_organizations = frappe.get_all(
 			"Organization", filters={"parent_organization": ("is", "not set")}, pluck="name"

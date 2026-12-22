@@ -102,10 +102,17 @@ class WaterBody(Document):
 		self.validate_blacklisted_fish_species()
 
 	def validate_edit_access(self):
-		current_member_data = get_current_member_data()
-		if current_member_data.regional_organization and (
-			self.organization != current_member_data.regional_organization
-		):
+		regional_organization = get_current_member_data().regional_organization
+		if not regional_organization:
+			return
+
+		# The organization changes with the Fishing Area, so check the stored value, too.
+		doc_before_save = self.get_doc_before_save()
+		organizations = {self.organization}
+		if doc_before_save:
+			organizations.add(doc_before_save.organization)
+
+		if organizations != {regional_organization}:
 			frappe.throw(_("You can only edit a Water Body if it belongs to your regional Organization."))
 
 	def validate_blacklisted_fish_species(self):
